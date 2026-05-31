@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug ST-Link (OpenOCD)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/nucleo_cmsis_tutorial.elf",
+            "servertype": "openocd",
+            "device": "STM32F401RETx",
+            "configFiles": [
+                "interface/stlink.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "armToolchainPath": "/opt/homebrew/bin",
+            "gdbPath": "/opt/homebrew/bin/arm-none-eabi-gdb",
+            "preLaunchTask": "Build project",
+            "postDebugTask": "MCU run after debug"
+        }
+    ]
+}
