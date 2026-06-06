@@ -1,19 +1,42 @@
 {
+    "clangd.arguments": [
+        "--query-driver=/opt/homebrew/bin/arm-none-eabi-gcc,/Applications/ArmGNUToolchain/*/bin/arm-none-eabi-gcc"
+    ],
     "cmake.useCMakePresets": "always",
     "cmake.configurePreset": "Debug",
     "cmake.buildPreset": "Debug",
     "cmake.cmakePath": "cmake",
     "cmake.options.statusBarVisibility": "hidden",
     "cmake.options.advanced": {
-        "build": { "statusBarVisibility": "visible" },
-        "configurePreset": { "statusBarVisibility": "hidden" },
-        "buildPreset": { "statusBarVisibility": "hidden" },
-        "testPreset": { "statusBarVisibility": "hidden" },
-        "packagePreset": { "statusBarVisibility": "hidden" },
-        "workflowPreset": { "statusBarVisibility": "hidden" },
-        "kit": { "statusBarVisibility": "hidden" },
-        "variant": { "statusBarVisibility": "hidden" },
-        "launch": { "statusBarVisibility": "hidden" },
-        "debug": { "statusBarVisibility": "hidden" }
+        "build": {
+            "statusBarVisibility": "visible"
+        },
+        "configurePreset": {
+            "statusBarVisibility": "hidden"
+        },
+        "buildPreset": {
+            "statusBarVisibility": "hidden"
+        },
+        "testPreset": {
+            "statusBarVisibility": "hidden"
+        },
+        "packagePreset": {
+            "statusBarVisibility": "hidden"
+        },
+        "workflowPreset": {
+            "statusBarVisibility": "hidden"
+        },
+        "kit": {
+            "statusBarVisibility": "hidden"
+        },
+        "variant": {
+            "statusBarVisibility": "hidden"
+        },
+        "launch": {
+            "statusBarVisibility": "hidden"
+        },
+        "debug": {
+            "statusBarVisibility": "hidden"
+        }
     }
 }

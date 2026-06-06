@@ -1,0 +1,9 @@
+#include "stm32f401xe.h"
+
+void rccPeripheralClocksEnable() {
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;
+    RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+
+    RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
+}
