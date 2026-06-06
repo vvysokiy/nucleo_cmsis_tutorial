@@ -17,12 +17,14 @@
  */
 
 #include <stdio.h>
+#include "fpu_config.h"
 #include "sys_tick_config.h"
 #include "sys_clock_config.h"
 #include "board_led.h"
 #include "board_btn.h"
 #include "rcc_periph_clocks.h"
 #include "board_uart.h"
+#include "adc.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
@@ -30,6 +32,7 @@
 
 int main(void)
 {
+  fpuInit();
   systemClockConfiguration();
   systemTickConfiguration();
   rccPeripheralClocksEnable();
@@ -39,21 +42,12 @@ int main(void)
 
   boardBtnInit();
   boardLedInit();
+  init_ADC();
 
 	for(;;) {
-    // boardLedState(true);
-    // delayMs(1000);
-    // boardLedState(false);
-    // delayMs(1000);
-    // if ((GPIOC->IDR & GPIO_IDR_ID13) == 0) {
-    //   if (boardBtnState) {
-    //     printf("boardBtnState: %d\n", boardBtnState);
-    //     boardLedState(true);
-    //   } else {
-    //     boardLedState(false);
-    //     printf("boardBtnState: %d\n", boardBtnState);
-    //   }
-    // }
-    delayMs(10);
+    uint16_t code = boardAdcReadAveraged();
+    uint32_t mv = (uint32_t)code * 3250U / 4095U;   // 3250 — VREF показание мультиметра
+    printf("Voltage: %lu.%03lu V (code=%u)\n", mv/1000U, mv%1000U, code);
+    delayMs(500);
   };
 }

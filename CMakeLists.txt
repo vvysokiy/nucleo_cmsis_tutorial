@@ -33,6 +33,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/sysmem.c
     Src/main.c
     # Config
+    Src/config/fpu_config.c
     Src/config/sys_clock_config.c
     Src/config/sys_tick_config.c
     Src/config/rcc_periph_clocks.c
@@ -42,6 +43,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/btn/board_btn.c
     Src/led/board_led.c
     Src/btn/btn_debounce_tim.c
+    Src/adc/adc.c
 )
 
 # Add include paths
@@ -52,12 +54,14 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Src/uart
     Src/led
     Src/btn
+    Src/adc
 )
 
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     STM32
     STM32F4
+    STM32F401xE
     STM32F401RETx
     $<$<CONFIG:Debug>:DEBUG>
 )
