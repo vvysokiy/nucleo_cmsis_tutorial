@@ -17,14 +17,18 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include "fpu_config.h"
 #include "sys_tick_config.h"
 #include "sys_clock_config.h"
 #include "board_led.h"
+#include "btn_debounce_tim.h"
 #include "board_btn.h"
+#include "pc0_btn.h"
 #include "rcc_periph_clocks.h"
 #include "board_uart.h"
 #include "adc.h"
+#include "rgb.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
@@ -41,13 +45,25 @@ int main(void)
   printf("Nucleo F401: USART2 VCP ready\n");
 
   boardBtnInit();
+  pc0BtnInit();
+  btnDebounceTimInit();
   boardLedInit();
   init_ADC();
+  rgbInit();
+
+  uint16_t code = 0;
 
 	for(;;) {
-    uint16_t code = boardAdcReadAveraged();
-    uint32_t mv = (uint32_t)code * 3250U / 4095U;   // 3250 — VREF показание мультиметра
-    printf("Voltage: %lu.%03lu V (code=%u)\n", mv/1000U, mv%1000U, code);
-    delayMs(500);
+    uint16_t newValue = boardAdcReadAveraged();
+    if (abs(newValue - code) > 10) {
+      code = newValue;
+      uint32_t mv = (uint32_t)code * 3250U / 4095U;   // 3250 — VREF показание мультиметра
+      printf("Voltage: %lu.%03lu V (code=%u)\n", mv/1000U, mv%1000U, code);
+
+      uint16_t duty = (uint32_t)code * (TIM3->ARR + 1) / 4096U;   // 0..999
+      changeBrightness(duty);
+    }
+
+    delayMs(50);
   };
 }

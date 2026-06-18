@@ -1,4 +1,7 @@
 {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
     "clangd.arguments": [
         "--query-driver=/opt/homebrew/bin/arm-none-eabi-gcc,/Applications/ArmGNUToolchain/*/bin/arm-none-eabi-gcc"
     ],

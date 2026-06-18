@@ -1,5 +1,4 @@
 #include "board_btn.h"
-#include "btn_debounce_tim.h"
 
 void boardBtnInit() {
     GPIOC->MODER &= ~GPIO_MODER_MODER13;
@@ -17,11 +16,7 @@ void boardBtnInit() {
     EXTI->PR = EXTI_PR_PR13;
     // Разрешить прерывание в NVIC
     NVIC_EnableIRQ(EXTI15_10_IRQn);
-
-    btnDebounceTimInit();
 }
-
-
 
 volatile uint8_t boardBtnState = 0;
 

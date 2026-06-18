@@ -41,9 +41,11 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # App
     Src/btn/IRQ_Handlers.c
     Src/btn/board_btn.c
+    Src/btn/pc0_btn.c
     Src/led/board_led.c
     Src/btn/btn_debounce_tim.c
     Src/adc/adc.c
+    Src/rgb/rgb.c
 )
 
 # Add include paths
@@ -55,6 +57,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Src/led
     Src/btn
     Src/adc
+    Src/rgb
 )
 
 # Add project symbols (macros)
