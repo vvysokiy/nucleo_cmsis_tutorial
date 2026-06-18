@@ -32,12 +32,15 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/syscalls.c
     Src/sysmem.c
     Src/main.c
+
+    # Hardware
+    Src/hardware/config
+    Src/hardware/config/fpu_config.c
+    Src/hardware/config/sys_clock_config.c
+    Src/hardware/config/sys_tick_config.c
+    Src/hardware/config/rcc_periph_clocks.c
+    Src/hardware/uart/board_uart.c
     # Config
-    Src/config/fpu_config.c
-    Src/config/sys_clock_config.c
-    Src/config/sys_tick_config.c
-    Src/config/rcc_periph_clocks.c
-    Src/uart/board_uart.c
     # App
     Src/btn/IRQ_Handlers.c
     Src/btn/board_btn.c
@@ -52,8 +55,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Inc
     # App include paths
-    Src/config
-    Src/uart
+    Src/hardware/config
+    Src/hardware/uart
     Src/led
     Src/btn
     Src/adc

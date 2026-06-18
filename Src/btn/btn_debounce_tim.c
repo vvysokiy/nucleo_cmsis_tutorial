@@ -8,8 +8,6 @@
 #define BTN_DEBOUNCE_MS 200U
 
 void btnDebounceTimInit(void) {
-    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
-
     TIM2->CR1  = 0;
     TIM2->PSC  = (TIM2_CLK_HZ / TIM2_TICK_HZ) - 1U;  /* 8399 */
     TIM2->ARR  = TIM2_TICKS(BTN_DEBOUNCE_MS) - 1U;    /* 1999 */
