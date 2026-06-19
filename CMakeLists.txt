@@ -34,14 +34,17 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/main.c
 
     # Hardware
-    Src/hardware/config
     Src/hardware/config/fpu_config.c
     Src/hardware/config/sys_clock_config.c
     Src/hardware/config/sys_tick_config.c
     Src/hardware/config/rcc_periph_clocks.c
     Src/hardware/uart/board_uart.c
-    # Config
+    Src/hardware/gpio/gpio.c
+    Src/hardware/tim/tim.c
     # App
+    Src/app/joystick/joystick.c
+    Src/app/servo/servo.c
+
     Src/btn/IRQ_Handlers.c
     Src/btn/board_btn.c
     Src/btn/pc0_btn.c
@@ -54,9 +57,15 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Inc
-    # App include paths
+    # Hardware
     Src/hardware/config
     Src/hardware/uart
+    Src/hardware/gpio
+    Src/hardware/tim
+    # App
+    Src/app/joystick
+    Src/app/servo
+
     Src/led
     Src/btn
     Src/adc
