@@ -11,6 +11,7 @@ typedef enum {
 } TimChannel_t;
 
 void timSetTiming(TIM_TypeDef *tim, uint16_t psc, uint16_t arr);
+void timSetPwmValue(TIM_TypeDef *tim, TimChannel_t channel, uint32_t value);
 void timConfigPwmChannel(TIM_TypeDef *tim, TimChannel_t channel, uint32_t startValue);
 void timStart(TIM_TypeDef *tim);
 

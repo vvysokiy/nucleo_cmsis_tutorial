@@ -16,6 +16,7 @@
  ******************************************************************************
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "fpu_config.h"
@@ -27,9 +28,12 @@
 #include "pc0_btn.h"
 #include "rcc_periph_clocks.h"
 #include "board_uart.h"
-#include "adc.h"
+// #include "adc.h"
 #include "rgb.h"
 
+#include "adc.h"
+
+#include "pot.h"
 #include "joystick.h"
 #include "servo.h"
 
@@ -52,25 +56,33 @@ int main(void)
   pc0BtnInit();
   btnDebounceTimInit();
   boardLedInit();
-  init_ADC();
+  // init_ADC();
   rgbInit();
-  
+
+
+  adcInit();
+
+  potInit();
   joystickInit();
   servoInit();
 
-  uint16_t code = 0;
+  uint32_t rgb_last = 0, servo_last = 0;
 
 	for(;;) {
-    uint16_t newValue = boardAdcReadAveraged();
-    if (abs(newValue - code) > 10) {
-      code = newValue;
-      uint32_t mv = (uint32_t)code * 3250U / 4095U;   // 3250 — VREF показание мультиметра
-      printf("Voltage: %lu.%03lu V (code=%u)\n", mv/1000U, mv%1000U, code);
+    uint32_t now = systick_ms;
 
-      uint16_t duty = (uint32_t)code * (TIM3->ARR + 1) / 4096U;   // 0..999
-      changeBrightness(duty);
+    /* RGB: пот PA0(IN0) → яркость активного канала */
+    if (now - rgb_last >= 50) {
+      rgb_last = now;
+      changeBrightness(potRead());
     }
 
-    delayMs(50);
+    /* серво: ось X PA1(IN1) → ширина импульса (раз в 20 мс) */
+    if (now - servo_last >= 20) {
+      servo_last = now;
+      JoystickValue_t joystickStruct = joystickRead();
+      uint8_t angle = joystickStruct.angleX;
+      servoMove(angle * 2000 / 180);
+    }
   };
 }

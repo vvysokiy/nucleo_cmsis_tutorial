@@ -1,38 +1,56 @@
 #include "tim.h"
 
 void timSetTiming(TIM_TypeDef *tim, uint16_t psc, uint16_t arr) {
-  tim->PSC = psc;
-  tim->ARR = arr;
+  tim->PSC = psc - 1;
+  tim->ARR = arr - 1;
+}
+
+void timSetPwmValue(TIM_TypeDef *tim, TimChannel_t channel, uint32_t value) {
+  volatile uint32_t *ccr;
+
+  switch (channel) {
+    case TIM_CH_1:
+      ccr = &tim->CCR1;
+      break;
+    case TIM_CH_2:
+      ccr = &tim->CCR2;
+      break;
+    case TIM_CH_3:
+      ccr = &tim->CCR3;
+      break;
+    case TIM_CH_4:
+      ccr = &tim->CCR4;
+      break;
+    default:
+      return;
+  }
+
+  *ccr = value;
 }
 
 /* PWM mode 1 + preload */
 void timConfigPwmChannel(TIM_TypeDef *tim, TimChannel_t channel, uint32_t startValue) {
   volatile uint32_t *ccmr;
-  volatile uint32_t *ccr;
   uint32_t CCMR_shift = 0U;
   uint32_t CCER_shift = 0U;
 
   switch (channel) {
     case TIM_CH_1:
       ccmr = &tim->CCMR1;
-      ccr = &tim->CCR1;
       break;
     case TIM_CH_2:
       ccmr = &tim->CCMR1;
       CCMR_shift = 8U;
       CCER_shift = 4U;
-      ccr = &tim->CCR2;
       break;
     case TIM_CH_3:
       ccmr = &tim->CCMR2;
       CCER_shift = 8U;
-      ccr = &tim->CCR3;
       break;
     case TIM_CH_4:
       ccmr = &tim->CCMR2;
       CCMR_shift = 8U;
       CCER_shift = 12U;
-      ccr = &tim->CCR4;
       break;
     default:
       return;
@@ -56,7 +74,7 @@ void timConfigPwmChannel(TIM_TypeDef *tim, TimChannel_t channel, uint32_t startV
   // preload ARR
   tim->CR1 |= TIM_CR1_ARPE;
   // Задаем стартовое значение ШИМ
-  *ccr = startValue;
+  timSetPwmValue(tim, channel, startValue);
 }
 
 void timStart(TIM_TypeDef *tim) {

@@ -41,7 +41,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/uart/board_uart.c
     Src/hardware/gpio/gpio.c
     Src/hardware/tim/tim.c
+    Src/hardware/adc/adc.c
     # App
+    Src/app/pot/pot.c
     Src/app/joystick/joystick.c
     Src/app/servo/servo.c
 
@@ -50,7 +52,6 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/btn/pc0_btn.c
     Src/led/board_led.c
     Src/btn/btn_debounce_tim.c
-    Src/adc/adc.c
     Src/rgb/rgb.c
 )
 
@@ -62,13 +63,14 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/uart
     Src/hardware/gpio
     Src/hardware/tim
+    Src/hardware/adc
     # App
+    Src/app/pot
     Src/app/joystick
     Src/app/servo
 
     Src/led
     Src/btn
-    Src/adc
     Src/rgb
 )
 

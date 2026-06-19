@@ -12,7 +12,12 @@ void servoInit(void) {
    * PSC = 84 - 1     (1 мкс на тик)
    * ARR = 20000 - 1  (20 мс = 50 Гц)
    */
-  timSetTiming(SERVO_TIM, 84 - 1, 20000 - 1);
+  timSetTiming(SERVO_TIM, 84, 20000);
   timConfigPwmChannel(SERVO_TIM, SERVO_TIM_CH, 1500);
   timStart(SERVO_TIM);
+}
+
+void servoMove(uint16_t position) {
+  if (position > 2000) position = 2000;
+  timSetPwmValue(SERVO_TIM, SERVO_TIM_CH, position + 500);
 }

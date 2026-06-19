@@ -7,7 +7,10 @@
 /* --- RGB --- */
 #define RGB_TIM            TIM3
 #define RGB_BTN_PIN        0      /* PC0 / EXTI0 */
-#define POT_ADC_CH         0      /* PA0 / IN0  */
+// PA0 - IN0
+#define POT_PORT           GPIOA
+#define POT_PIN            0
+#define POT_ADC_CH         0
 
 /* --- Серво + джойстик --- */
 // PB6 - AF2 - TIM4_CH1
@@ -15,7 +18,7 @@
 #define SERVO_PIN          6
 #define SERVO_AF           2
 #define SERVO_TIM          TIM4
-#define SERVO_TIM_CH       TIM_CH_1     // ← канал как enum-значение
+#define SERVO_TIM_CH       TIM_CH_1
 // PC1 - EXTI1
 #define JOY_BTN_PORT       GPIOC
 #define JOY_BTN_PIN        1
