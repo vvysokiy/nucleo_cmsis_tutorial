@@ -46,6 +46,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/app/pot/pot.c
     Src/app/joystick/joystick.c
     Src/app/servo/servo.c
+    Src/app/freqmeter/freqmeter.c
 
     Src/btn/IRQ_Handlers.c
     Src/btn/board_btn.c
@@ -68,6 +69,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Src/app/pot
     Src/app/joystick
     Src/app/servo
+    Src/app/freqmeter
 
     Src/led
     Src/btn

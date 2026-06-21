@@ -13,7 +13,7 @@ void servoInit(void) {
    * ARR = 20000 - 1  (20 мс = 50 Гц)
    */
   timSetTiming(SERVO_TIM, 84, 20000);
-  timConfigPwmChannel(SERVO_TIM, SERVO_TIM_CH, 1500);
+  timConfigOutputCompare(SERVO_TIM, SERVO_TIM_CH, 1500);
   timStart(SERVO_TIM);
 }
 

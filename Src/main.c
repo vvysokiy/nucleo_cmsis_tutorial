@@ -36,6 +36,7 @@
 #include "pot.h"
 #include "joystick.h"
 #include "servo.h"
+#include "freqmeter.h"
 
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
@@ -65,8 +66,12 @@ int main(void)
   potInit();
   joystickInit();
   servoInit();
+  freqmeterInit();
 
-  uint32_t rgb_last = 0, servo_last = 0;
+  uint32_t rgb_last = 0, servo_last = 0, report_last = 0;
+
+  uint32_t freq = 0;
+  uint32_t duty = 0;
 
 	for(;;) {
     uint32_t now = systick_ms;
@@ -83,6 +88,13 @@ int main(void)
       JoystickValue_t joystickStruct = joystickRead();
       uint8_t angle = joystickStruct.angleX;
       servoMove(angle * 2000 / 180);
+    }
+
+    freqmeterRead(&freq, &duty);
+
+    if (now - report_last >= 500) {            // печать раз в 500 мс
+      report_last = now;
+      printf("freq: %d Hz, duty: %d %%\n", freq, duty);
     }
   };
 }

@@ -31,4 +31,13 @@
 #define JOY_Y_PIN          4
 #define JOY_Y_ADC_CH       4
 
+/* --- NE555P --- */
+// PA8 - AF1 - TIM1_CH1
+#define NE555P_PORT        GPIOA
+#define NE555P_PIN         8
+#define NE555P_AF          1
+#define NE555P_TIM         TIM1
+#define NE555P_TIM_CH      TIM_CH_1
+#define NE555P_TIM_IR      TIM1_CC_IRQn
+
 #endif /* HARDWARE_BOARD_CONFIG_H */
