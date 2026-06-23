@@ -11,6 +11,6 @@ typedef struct {
 } JoystickValue_t;
 
 void joystickInit(void);
-JoystickValue_t joystickRead(void);
+JoystickValue_t joystickRead();
 
 #endif /* APP_JOYSTICK_H */

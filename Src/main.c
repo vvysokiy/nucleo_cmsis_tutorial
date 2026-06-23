@@ -16,40 +16,40 @@
  ******************************************************************************
  */
 
+#include "board_btn.h"
+#include "board_config.h"
+#include "board_led.h"
+#include "board_usart.h"
+#include "btn_debounce_tim.h"
+#include "fpu_config.h"
+#include "pc0_btn.h"
+#include "rcc_periph_clocks.h"
+#include "sys_clock_config.h"
+#include "sys_tick_config.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "fpu_config.h"
-#include "sys_tick_config.h"
-#include "sys_clock_config.h"
-#include "board_led.h"
-#include "btn_debounce_tim.h"
-#include "board_btn.h"
-#include "pc0_btn.h"
-#include "rcc_periph_clocks.h"
-#include "board_uart.h"
 // #include "adc.h"
 #include "rgb.h"
 
 #include "adc.h"
 
-#include "pot.h"
-#include "joystick.h"
-#include "servo.h"
 #include "freqmeter.h"
-
+#include "joystick.h"
+#include "pot.h"
+#include "servo.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
-  #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
+#warning                                                                       \
+    "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
 #endif
 
-int main(void)
-{
+int main(void) {
   fpuInit();
   systemClockConfiguration();
   systemTickConfiguration();
   rccPeripheralClocksEnable();
-  boardUartInit();
+  boardUsartInit();
 
   printf("Nucleo F401: USART2 VCP ready\n");
 
@@ -60,20 +60,20 @@ int main(void)
   // init_ADC();
   rgbInit();
 
-
-  adcInit();
-
   potInit();
   joystickInit();
   servoInit();
   freqmeterInit();
 
+  adcInit();
+
   uint32_t rgb_last = 0, servo_last = 0, report_last = 0;
 
   uint32_t freq = 0;
   uint32_t duty = 0;
+  uint8_t oldAngle = 0;
 
-	for(;;) {
+  for (;;) {
     uint32_t now = systick_ms;
 
     /* RGB: пот PA0(IN0) → яркость активного канала */
@@ -87,13 +87,22 @@ int main(void)
       servo_last = now;
       JoystickValue_t joystickStruct = joystickRead();
       uint8_t angle = joystickStruct.angleX;
-      servoMove(angle * 2000 / 180);
+
+      if (abs(angle - oldAngle) > 10) {
+        oldAngle = angle;
+        printf("x: %d\n", joystickStruct.x);
+        printf("angleX: %d\n", joystickStruct.angleX);
+    
+        printf("y: %d\n", joystickStruct.y);
+        printf("angleY: %d\n", joystickStruct.angleY);
+        servoMove(angle * 2000 / 180);
+      }
     }
-
-    freqmeterRead(&freq, &duty);
-
-    if (now - report_last >= 500) {            // печать раз в 500 мс
+    
+    
+    if (now - report_last >= 1000) { // печать раз в 500 мс
       report_last = now;
+      freqmeterRead(&freq, &duty);
       printf("freq: %d Hz, duty: %d %%\n", freq, duty);
     }
   };

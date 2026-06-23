@@ -8,14 +8,13 @@
 
 void potInit(void) {
   gpioSetMode(POT_PORT, POT_PIN, GPIO_MODE_ANALOG);
-  adcSetSampleTime(POT_ADC_CH);
 }
 
 static uint16_t code = 0;
 static uint16_t duty = 0;
 
-uint16_t potRead(void) {
-  uint16_t newValue = adcReadChannelAveraged(POT_ADC_CH, 16);
+uint16_t potRead() {
+  uint16_t newValue = adcReadAvr(POT_ADC_CH_INDEX);
   if (abs(newValue - code) > 10) {
     code = newValue;
     printf("newValue: %d\n", newValue);

@@ -4,8 +4,7 @@
 #include "stm32f401xe.h"
 
 void adcInit(void);
-void adcSetSampleTime(uint8_t channel);
-uint16_t adcReadChannel(uint8_t channel);
-uint16_t adcReadChannelAveraged(uint8_t channel, uint8_t avr);
+uint16_t adcRead(uint8_t channel);
+uint16_t adcReadAvr(uint8_t channelIndex);
 
 #endif /* HARDWARE_ADC_H */

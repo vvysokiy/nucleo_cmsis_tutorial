@@ -4,6 +4,6 @@
 #include <stdint.h>
 
 void potInit(void);
-uint16_t potRead(void);
+uint16_t potRead();
 
 #endif /* APP_POT_H */

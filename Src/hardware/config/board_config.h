@@ -11,6 +11,7 @@
 #define POT_PORT           GPIOA
 #define POT_PIN            0
 #define POT_ADC_CH         0
+#define POT_ADC_CH_INDEX   0
 
 /* --- Серво + джойстик --- */
 // PB6 - AF2 - TIM4_CH1
@@ -26,10 +27,12 @@
 #define JOY_X_PORT         GPIOA
 #define JOY_X_PIN          1
 #define JOY_X_ADC_CH       1
+#define JOY_X_ADC_CH_INDEX 1
 // PA4 - IN4
 #define JOY_Y_PORT         GPIOA
 #define JOY_Y_PIN          4
 #define JOY_Y_ADC_CH       4
+#define JOY_Y_ADC_CH_INDEX 2
 
 /* --- NE555P --- */
 // PA8 - AF1 - TIM1_CH1
@@ -39,5 +42,25 @@
 #define NE555P_TIM         TIM1
 #define NE555P_TIM_CH      TIM_CH_1
 #define NE555P_TIM_IR      TIM1_CC_IRQn
+
+/* --- HARDWARE_ADC  --- */
+#define ADC_CH_COUNT       3
+#define ADC_CH_AVR_COUNT   1
+#define ADC_CH_CONFIG      {             \
+  [POT_ADC_CH_INDEX]   = POT_ADC_CH,     \
+  [JOY_X_ADC_CH_INDEX] = JOY_X_ADC_CH,   \
+  [JOY_Y_ADC_CH_INDEX] = JOY_Y_ADC_CH    \
+}
+
+/* --- HARDWARE_UART  --- */
+// PA2 = USART2_TX, PA3 = USART2_RX, AF7
+#define USART_TX_PORT       GPIOA
+#define USART_TX_PIN        2
+#define USART_TX_AF         7
+#define USART_RX_PORT       GPIOA
+#define USART_RX_PIN        3
+#define USART_RX_AF         7
+#define USART_BAUDRATE      115200U
+#define USART_PCLK1         42000000U
 
 #endif /* HARDWARE_BOARD_CONFIG_H */

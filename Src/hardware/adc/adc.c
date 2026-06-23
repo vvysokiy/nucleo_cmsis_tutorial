@@ -1,5 +1,9 @@
 #include "adc.h"
-#include "sys_tick_config.h"
+
+#include "stm32f401xe.h"
+#include <stdint.h>
+#include "board_config.h"
+#include "dma.h"
 
 /*
 Частота шины 84MHz
@@ -21,27 +25,46 @@ static void adcStart(void) {
   // включить ADC
   ADC1->CR2 |= ADC_CR2_ADON;
   for (uint16_t i = 0; i < (SystemCoreClock / 200000U); i++) {
-      __NOP();
+    __NOP();
   }
+  ADC1->CR2 |= ADC_CR2_SWSTART;
 }
 
-void adcInit(void) {
-  setPrescale();
-  resetControlRegisters();
-  // Слушаем всегда только один канал
-  ADC1->SQR1 &= ~ADC_SQR1_L; // 0 => 1 канал
-  adcStart();
+static void enableChannel(uint8_t idx0, uint8_t channel) {
+  volatile uint32_t *SQRx;
+  uint8_t group = idx0 / 6U; // 0:SQR3, 1:SQR2, 2:SQR1
+  uint8_t shift = (idx0 % 6U) * 5U;
+  switch (group) {
+  case 0:
+    SQRx = &ADC1->SQR3; // SQ1..SQ6
+    break;
+  case 1:
+    SQRx = &ADC1->SQR2; // SQ7..SQ12
+    break;
+  case 2:
+    SQRx = &ADC1->SQR1; // SQ13..SQ16
+    break;
+  default:
+    SQRx = &ADC1->SQR3; // SQ1..SQ6
+  }
+
+  uint32_t newSQRxRegisterValue = *SQRx;
+
+  newSQRxRegisterValue &= ~(0b11111U << shift);
+  newSQRxRegisterValue |= channel << shift;
+
+  *SQRx = newSQRxRegisterValue;
 }
 
-void adcSetSampleTime(uint8_t channel) {
+static void adcSetSampleTime(uint8_t channel) {
   volatile uint32_t *smpr;
   uint32_t shift;
 
   if (channel < 10U) {
-    smpr  = &ADC1->SMPR2;          // каналы 0..9
+    smpr = &ADC1->SMPR2; // каналы 0..9
     shift = (uint32_t)channel * 3U;
   } else {
-    smpr  = &ADC1->SMPR1;          // каналы 10..18
+    smpr = &ADC1->SMPR1; // каналы 10..18
     shift = (uint32_t)(channel - 10U) * 3U;
   }
 
@@ -60,19 +83,49 @@ void adcSetSampleTime(uint8_t channel) {
   *smpr = channelRegister;
 }
 
-uint16_t adcReadChannel(uint8_t channel) {
-  ADC1->SQR3 &= ~ADC_SQR3_SQ1;
-  ADC1->SQR3 |= ((uint32_t)channel & 0b11111U);
-
-  ADC1->CR2 |= ADC_CR2_SWSTART; // старт
-  while (!(ADC1->SR & ADC_SR_EOC)) {} // ждём EOC (End Of Conversion — флаг "конец преобразования" устанавливается, когда ADC завершил преобразование и результат готов)
-  return (uint16_t)ADC1->DR; // чтение сбрасывает EOC
+static void enableChannels(const uint8_t *channels) {
+  ADC1->CR1 |= ADC_CR1_SCAN; // Последовательно слушаем каналы
+  ADC1->SQR1 &= ~ADC_SQR1_L;
+  ADC1->SQR1 |= (uint32_t)(ADC_CH_COUNT - 1U) << ADC_SQR1_L_Pos;
+  for (uint8_t i = 0; i < ADC_CH_COUNT; i++) {
+    enableChannel(i, channels[i]);
+  }
 }
 
-uint16_t adcReadChannelAveraged(uint8_t channel, uint8_t avr) {
-    uint32_t acc = 0;
-    for (int i = 0; i < avr; i++) {
-        acc += adcReadChannel(channel);
-    }
-    return (uint16_t)(acc / avr);
+#define ADC_CHANNELS_DATA_LENGTH  ADC_CH_COUNT * ADC_CH_AVR_COUNT
+
+static volatile uint16_t channelsData[ADC_CHANNELS_DATA_LENGTH] = {};
+
+static void enableDMA(void) {
+  ADC1->CR2 |= ADC_CR2_DMA;  // Включаем DMA (после преобразования АЦП формирует запрос к DMA)
+  ADC1->CR2 |= ADC_CR2_DDS;  // Разрешает перезапись через DMA 
+  ADC1->CR2 |= ADC_CR2_CONT; // ADC конвертирует бесконечно по кругу (а не однократное чтение)
+
+  initDMA_ADC(channelsData, (uint16_t)(ADC_CHANNELS_DATA_LENGTH));
+}
+
+void adcInit(void) {
+  uint8_t channels[ADC_CH_COUNT] = ADC_CH_CONFIG;
+  setPrescale();
+  resetControlRegisters();
+
+  for (uint8_t i = 0; i < ADC_CH_COUNT; i++)
+    adcSetSampleTime(channels[i]);
+
+  enableChannels(channels);
+  enableDMA();
+
+  adcStart();
+}
+
+uint16_t adcRead(uint8_t channelIndex) {
+  return channelsData[channelIndex];
+}
+
+uint16_t adcReadAvr(uint8_t channelIndex) {
+  uint32_t acc = 0;
+  for (int i = 0; i < ADC_CH_AVR_COUNT; i++) {
+    acc += adcRead(channelIndex + i * ADC_CH_COUNT);
+  }
+  return (uint16_t)(acc / ADC_CH_AVR_COUNT);
 }
