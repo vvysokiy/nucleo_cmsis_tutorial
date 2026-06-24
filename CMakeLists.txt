@@ -45,6 +45,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/tim/tim.c
     Src/hardware/adc/adc.c
     Src/hardware/adc/adc_dma.c
+    Src/hardware/wdg/iwdg.c
     # App
     Src/app/pot/pot.c
     Src/app/joystick/joystick.c
@@ -75,6 +76,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Src/app/servo
     Src/app/freqmeter
     Src/app/shell
+    Src/hardware/wdg
 
     Src/led
     Src/btn

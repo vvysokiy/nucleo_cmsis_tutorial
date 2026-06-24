@@ -161,7 +161,8 @@ T_timeout = (4 * 2^PR) * (RLR + 1) / f_LSI
 
 Пример на ~1 секунду: `PR=4` (/64), `RLR=499`:
 ```text
-T = (4 * 64) * (499+1) / 32000 = 256 * 500 / 32000 = 4 с... 
+делитель при PR=4 = 4 * 2^4 = 64
+T = 64 * (499+1) / 32000 = 64 * 500 / 32000 = 32000 / 32000 = 1 с
 ```
 Подбери под желаемый период (для демонстрации удобно ~1–2 с). Главное — refresh должен
 вызываться **заметно чаще** таймаута (с запасом 2–3×), чтобы разброс LSI не дал ложный
@@ -223,24 +224,31 @@ for (;;) {
 
 ```c
 void iwdgInit(void) {
-    IWDG->KR  = 0x5555;                 // разблокировать доступ к PR/RLR
-    while (IWDG->SR & IWDG_SR_PVU) {}   // дождаться готовности обновления PR
-    IWDG->PR  = 0b100;                  // prescaler /64
-    while (IWDG->SR & IWDG_SR_RVU) {}   // дождаться готовности обновления RLR
-    IWDG->RLR = 499;                    // период (см. расчёт §3.6)
-
-    IWDG->KR  = 0xAAAA;                 // refresh (загрузить RLR в счётчик)
-    IWDG->KR  = 0xCCCC;                 // СТАРТ watchdog (и LSI включится сам)
+    IWDG->KR  = 0xCCCC;     // СТАРТ: запускает счётчик и форсит LSI ON
+    IWDG->KR  = 0x5555;     // разблокировать доступ к PR/RLR
+    IWDG->PR  = 0b100;      // prescaler /64
+    IWDG->RLR = 499;        // период (см. расчёт §3.6)
+    while (IWDG->SR) {}     // дождаться синхронизации PR и RLR (LSI уже тикает)
+    IWDG->KR  = 0xAAAA;     // refresh (загрузить новый RLR в счётчик)
 }
 ```
 
 Разбор:
+- **`KR=0xCCCC` первым** — запуск watchdog. Это **критично для порядка**: старт форсит
+  LSI ON, а биты синхронизации `SR.PVU`/`SR.RVU` тикают именно от LSI. Если поставить
+  `0x5555`+конфиг и ждать `SR` **до** старта (LSI ещё выключен), флаги **никогда не
+  сбросятся** и `while (IWDG->SR)` **зависнет навсегда**. После старта IWDG **нельзя
+  остановить** (только reset).
 - **`KR=0x5555`** — «магический ключ» разблокировки: только после него можно писать
   `PR`/`RLR`. Защита от случайной записи.
 - **`SR.PVU`/`SR.RVU`** — флаги «идёт обновление PR/RLR»; пока стоят, новые значения
-  ещё не применились (синхронизация между доменами SYSCLK и LSI). Ждём перед/после.
-- **`KR=0xAAAA`** — refresh (он же первичная загрузка счётчика).
-- **`KR=0xCCCC`** — запуск. После старта IWDG **нельзя остановить** (только reset).
+  ещё не применились (синхронизация между доменами SYSCLK и LSI). Ждём **после** записи
+  обоих — LSI к этому моменту уже запущен `0xCCCC`.
+- **`KR=0xAAAA`** — refresh (он же первичная загрузка нового `RLR` в счётчик).
+
+> Короткий нюанс: между `0xCCCC` и финальным `0xAAAA` watchdog успевает несколько мкс
+> поработать на дефолтных `/4` и `RLR=0xFFF` (~0.5 с) — конфиг укладывается с огромным
+> запасом, ложного reset не будет.
 
 ### 4.3 IWDG — «кормление»
 
@@ -256,15 +264,19 @@ void iwdgRefresh(void) {
 
 ```c
 void printResetCause(void) {
-    if (RCC->CSR & RCC_CSR_IWDGRSTF) printf("Reset cause: IWDG\n");
-    else if (RCC->CSR & RCC_CSR_PINRSTF) printf("Reset cause: PIN\n");
-    else if (RCC->CSR & RCC_CSR_PORRSTF) printf("Reset cause: POWER-ON\n");
-    else if (RCC->CSR & RCC_CSR_SFTRSTF) printf("Reset cause: SOFTWARE\n");
+    if      (RCC->CSR & RCC_CSR_IWDGRSTF) printf("Reset cause: IWDG\n");
+    else if (RCC->CSR & RCC_CSR_WWDGRSTF) printf("Reset cause: WWDG\n");
+    else if (RCC->CSR & RCC_CSR_SFTRSTF)  printf("Reset cause: SOFTWARE\n");
+    else if (RCC->CSR & RCC_CSR_PORRSTF)  printf("Reset cause: POWER-ON\n");
+    else if (RCC->CSR & RCC_CSR_PINRSTF)  printf("Reset cause: PIN\n");
+    else                                  printf("Reset cause: UNKNOWN\n");
     RCC->CSR |= RCC_CSR_RMVF;   // очистить флаги, иначе они «слипнутся» в след. раз
 }
 ```
-> Читать **до** `RMVF`. Учти: `PINRSTF` ставится почти всегда (часто вместе с другими),
-> поэтому проверяй `IWDGRSTF` **первым**.
+> Читать **до** `RMVF`. Учти: на STM32F4 вывод `NRST` двунаправленный, поэтому внутренние
+> сбросы (software/power-on/watchdog) **сами дёргают `NRST`** и взводят `PINRSTF` вместе
+> с «настоящей» причиной. Из-за этого `PINRSTF` стоит почти всегда — проверяй его
+> **последним**, а специфичные флаги (`IWDGRSTF`, `SFTRSTF`, `PORRSTF`) — **раньше**.
 
 ---
 
@@ -384,6 +396,7 @@ int main(void) {
 | Причина сброса всегда пустая/неверная | читаешь `RCC->CSR` после `RMVF`; проверяешь `PINRSTF` раньше `IWDGRSTF` |
 | `PR`/`RLR` не применяются | не дождался `SR.PVU`/`SR.RVU`; забыл `KR=0x5555` перед записью |
 | IWDG не стартует | нет `KR=0xCCCC`; (LSI включается сам при старте IWDG — отдельно не надо) |
+| `iwdgInit()` зависает в `while(SR)` | ждёшь `PVU`/`RVU` **до** старта: они тикают от LSI, а LSI включается только `KR=0xCCCC` → ставь `0xCCCC` **первым**, потом конфиг и ожидание |
 | Длинная команда `servo a b c` вызывает reset | `delayMs` в обработчике дольше таймаута без refresh → перенеси на очередь или корми внутри |
 
 ---

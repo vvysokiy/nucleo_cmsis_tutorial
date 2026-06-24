@@ -24,11 +24,15 @@ typedef struct {
 static void cmdLed(int argc, char **argv);
 static void cmdServo(int argc, char **argv);
 static void cmdHelp(int argc, char **argv);
+static void cmdReboot(int argc, char **argv);
+static void cmdHang(int argc, char **argv);
 
 static const ShellCommand commands[] = {
     { "help",  cmdHelp,  "commands" },
     { "led",   cmdLed,   "led on|off" },
     { "servo", cmdServo, "servo <0..180>" },
+    { "reboot",  cmdReboot,  "reboot" },
+    { "hang",  cmdHang,  "hang" },
 };
 
 static void shellExecute(char *line);
@@ -87,7 +91,7 @@ static void cmdServo(int argc, char **argv) {
     if (angle < 0 || angle > 180) { printf("skip %d (0..180)\n", angle); continue; }
     servoMove(angle * 2000 / 180);
     printf("servo %d\n", angle);
-    if (i < argc - 1) delayMs(300); // ⚠ пауза, чтобы движение было ВИДНО
+    if (i < argc - 1) delayMs(300); // пауза, чтобы движение было ВИДНО
   }
 }
 
@@ -95,4 +99,17 @@ static void cmdHelp(int argc, char **argv) {
   (void)argc; (void)argv;
   for (size_t i = 0; i < sizeof(commands)/sizeof(commands[0]); i++)
     printf("  %-6s - %s\n", commands[i].name, commands[i].help);
+}
+
+static void cmdReboot(int argc, char **argv) {   // программный reset
+  (void)argc; (void)argv;
+  printf("rebooting...\n");
+  NVIC_SystemReset();
+}
+
+static void cmdHang(int argc, char **argv) {     // имитация зависания
+  (void)argc; (void)argv;
+  printf("simulating hang (no refresh)...\n");
+  __disable_irq();      // глушим прерывания → main "завис" → IWDG не кормится
+  for (;;) {}           // через ~таймаут IWDG произойдёт reset
 }

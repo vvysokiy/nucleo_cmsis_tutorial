@@ -32,8 +32,10 @@
 // #include "adc.h"
 #include "rgb.h"
 
+/* ----- Hardware ----- */
 #include "adc.h"
-
+#include "iwdg.h"
+/* ----- App ----- */
 #include "freqmeter.h"
 #include "joystick.h"
 #include "pot.h"
@@ -51,6 +53,8 @@ int main(void) {
   systemTickConfiguration();
   rccPeripheralClocksEnable();
   boardUsartInit();
+  printResetCause();
+  iwdgInit();
 
   printf("Nucleo F401: USART2 VCP ready\n");
 
@@ -58,7 +62,6 @@ int main(void) {
   pc0BtnInit();
   btnDebounceTimInit();
   boardLedInit();
-  // init_ADC();
   rgbInit();
 
   potInit();
@@ -109,5 +112,8 @@ int main(void) {
       freqmeterRead(&freq, &duty);
       // printf("freq: %d Hz, duty: %d %%\n", freq, duty);
     }
+
+    iwdgRefresh();
+    __WFI();
   };
 }

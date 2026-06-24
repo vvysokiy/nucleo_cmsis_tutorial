@@ -1,4 +1,5 @@
 #include "sys_tick_config.h"
+#include "iwdg.h"
 
 uint32_t SystemCoreClock = 84000000U; // 84MHz
 
@@ -19,6 +20,7 @@ void delayMs(uint32_t ms) {
     uint32_t start = systick_ms;
 
     while (systick_ms - start < ms) {
-        __WFI();
+      iwdgRefresh();
+      __WFI();
     }
 }
