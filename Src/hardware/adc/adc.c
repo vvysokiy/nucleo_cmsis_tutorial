@@ -3,7 +3,7 @@
 #include "stm32f401xe.h"
 #include <stdint.h>
 #include "board_config.h"
-#include "dma.h"
+#include "adc_dma.h"
 
 /*
 Частота шины 84MHz
@@ -101,7 +101,7 @@ static void enableDMA(void) {
   ADC1->CR2 |= ADC_CR2_DDS;  // Разрешает перезапись через DMA 
   ADC1->CR2 |= ADC_CR2_CONT; // ADC конвертирует бесконечно по кругу (а не однократное чтение)
 
-  initDMA_ADC(channelsData, (uint16_t)(ADC_CHANNELS_DATA_LENGTH));
+  initAdcDma(channelsData, (uint16_t)(ADC_CHANNELS_DATA_LENGTH));
 }
 
 void adcInit(void) {

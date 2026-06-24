@@ -7,23 +7,19 @@
 #include <stdio.h>
 
 void EXTI15_10_IRQHandler(void) { // B1 (PC13)
-  printf("EXTI15_10\n");
   if (EXTI->PR & EXTI_PR_PR13) {
     EXTI->PR = EXTI_PR_PR13;
     if (!btnDebounceTimIsRunning()) {
       boardBtnState = !boardBtnState;
       boardLedState(boardBtnState);
-      printf("B1 -> LED %d\n", boardBtnState);
       btnDebounceTimStart();
     }
   }
 }
 void EXTI0_IRQHandler(void) { // новая кнопка (PC0)
-  printf("EXTI0\n");
   if (EXTI->PR & EXTI_PR_PR0) {
     EXTI->PR = EXTI_PR_PR0;
     if (!btnDebounceTimIsRunning()) {
-      printf("EXTI0 Debounce\n");
       nextState();
       btnDebounceTimStart();
     }

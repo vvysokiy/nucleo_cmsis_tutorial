@@ -38,16 +38,19 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/config/sys_clock_config.c
     Src/hardware/config/sys_tick_config.c
     Src/hardware/config/rcc_periph_clocks.c
-    Src/hardware/usart/board_usart.c
+    Src/hardware/usart/usart.c
+    Src/hardware/usart/usart_dma_rx.c
+    Src/hardware/usart/usart_dma_tx.c
     Src/hardware/gpio/gpio.c
     Src/hardware/tim/tim.c
     Src/hardware/adc/adc.c
-    Src/hardware/dma/dma.c
+    Src/hardware/adc/adc_dma.c
     # App
     Src/app/pot/pot.c
     Src/app/joystick/joystick.c
     Src/app/servo/servo.c
     Src/app/freqmeter/freqmeter.c
+    Src/app/shell/shell.c
 
     Src/btn/IRQ_Handlers.c
     Src/btn/board_btn.c
@@ -66,12 +69,12 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/gpio
     Src/hardware/tim
     Src/hardware/adc
-    Src/hardware/dma
     # App
     Src/app/pot
     Src/app/joystick
     Src/app/servo
     Src/app/freqmeter
+    Src/app/shell
 
     Src/led
     Src/btn

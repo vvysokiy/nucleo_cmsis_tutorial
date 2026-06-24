@@ -19,7 +19,7 @@
 #include "board_btn.h"
 #include "board_config.h"
 #include "board_led.h"
-#include "board_usart.h"
+#include "usart.h"
 #include "btn_debounce_tim.h"
 #include "fpu_config.h"
 #include "pc0_btn.h"
@@ -38,6 +38,7 @@
 #include "joystick.h"
 #include "pot.h"
 #include "servo.h"
+#include "shell.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
 #warning                                                                       \
@@ -76,10 +77,13 @@ int main(void) {
   for (;;) {
     uint32_t now = systick_ms;
 
+    shellTask();
+
     /* RGB: пот PA0(IN0) → яркость активного канала */
     if (now - rgb_last >= 50) {
       rgb_last = now;
-      changeBrightness(potRead());
+      uint16_t brightness = potRead();
+      changeBrightness(brightness);
     }
 
     /* серво: ось X PA1(IN1) → ширина импульса (раз в 20 мс) */
@@ -90,11 +94,11 @@ int main(void) {
 
       if (abs(angle - oldAngle) > 10) {
         oldAngle = angle;
-        printf("x: %d\n", joystickStruct.x);
-        printf("angleX: %d\n", joystickStruct.angleX);
+        // printf("x: %d\n", joystickStruct.x);
+        // printf("angleX: %d\n", joystickStruct.angleX);
     
-        printf("y: %d\n", joystickStruct.y);
-        printf("angleY: %d\n", joystickStruct.angleY);
+        // printf("y: %d\n", joystickStruct.y);
+        // printf("angleY: %d\n", joystickStruct.angleY);
         servoMove(angle * 2000 / 180);
       }
     }
@@ -103,7 +107,7 @@ int main(void) {
     if (now - report_last >= 1000) { // печать раз в 500 мс
       report_last = now;
       freqmeterRead(&freq, &duty);
-      printf("freq: %d Hz, duty: %d %%\n", freq, duty);
+      // printf("freq: %d Hz, duty: %d %%\n", freq, duty);
     }
   };
 }
