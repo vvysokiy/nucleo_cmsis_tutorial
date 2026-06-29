@@ -34,3 +34,7 @@ void gpioSetAF (GPIO_TypeDef *port, uint8_t pin, uint8_t af) {
   uint32_t safeAfValue = (uint32_t)af & 0b1111U;
   port->AFR[afrIndex] |= safeAfValue << shift;
 }
+
+void gpioSetOTYPER (GPIO_TypeDef *port, uint8_t pin) {
+  port->OTYPER |= 0b1U << pin;
+}

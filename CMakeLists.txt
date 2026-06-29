@@ -46,6 +46,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/adc/adc.c
     Src/hardware/adc/adc_dma.c
     Src/hardware/wdg/iwdg.c
+    Src/hardware/i2c/i2c.c
+    Src/hardware/screens/LCD.c
+    Src/hardware/screens/OLED.c
     # App
     Src/app/pot/pot.c
     Src/app/joystick/joystick.c
@@ -70,6 +73,8 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/gpio
     Src/hardware/tim
     Src/hardware/adc
+    Src/hardware/i2c
+    Src/hardware/screens
     # App
     Src/app/pot
     Src/app/joystick

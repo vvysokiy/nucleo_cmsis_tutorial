@@ -43,6 +43,27 @@
 #define NE555P_TIM_CH      TIM_CH_1
 #define NE555P_TIM_IR      TIM1_CC_IRQn
 
+/* --- HARDWARE_SCRN  --- */
+#define SCRN_I2C_PORT      I2C1
+#define SCRN_LCD_I2C_ADDR  0x27
+#define SCRN_OLED_I2C_ADDR 0x3C
+// PB8 (SCL) - AF4
+#define SCRN_I2C_SCL_PORT  GPIOB
+#define SCRN_I2C_SCL_PIN   8
+#define SCRN_I2C_SCL_AF    4
+// PB9 (SDA) - AF4
+#define SCRN_I2C_SDA_PORT  GPIOB
+#define SCRN_I2C_SDA_PIN   9
+#define SCRN_I2C_SDA_AF    4
+#define SCRN_I2C_CONFIG { \
+  .scl_port = SCRN_I2C_SCL_PORT, \
+  .scl_pin  = SCRN_I2C_SCL_PIN,  \
+  .scl_af   = SCRN_I2C_SCL_AF,   \
+  .sda_port = SCRN_I2C_SDA_PORT, \
+  .sda_pin  = SCRN_I2C_SDA_PIN,  \
+  .sda_af   = SCRN_I2C_SDA_AF,   \
+}
+
 /* --- HARDWARE_ADC  --- */
 #define ADC_CH_COUNT       3
 #define ADC_CH_AVR_COUNT   1

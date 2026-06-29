@@ -35,6 +35,9 @@
 /* ----- Hardware ----- */
 #include "adc.h"
 #include "iwdg.h"
+#include "i2c.h"
+#include "LCD.h"
+#include "OLED.h"
 /* ----- App ----- */
 #include "freqmeter.h"
 #include "joystick.h"
@@ -77,6 +80,23 @@ int main(void) {
   uint32_t duty = 0;
   uint8_t oldAngle = 0;
 
+  static const I2cBusConfig_t scrn_i2c = SCRN_I2C_CONFIG;
+
+  i2cGpioInit(&scrn_i2c);
+  i2cInit(SCRN_I2C_PORT);
+
+  /* пример вывода строки на LCD1602 (требует выполненного lcdInit) */
+  lcdInit();                 // 4-битная инициализация + очистка
+  lcdSetCursor(0, 0);
+  lcdString("Hello LCD");
+
+  oledInit();
+  oledClear();
+  oledString(0, 0, "Hello OLED");
+
+  char angleStr[4];
+  char brightnessStr[5];
+
   for (;;) {
     uint32_t now = systick_ms;
 
@@ -86,6 +106,10 @@ int main(void) {
     if (now - rgb_last >= 50) {
       rgb_last = now;
       uint16_t brightness = potRead();
+      snprintf(brightnessStr, sizeof brightnessStr, "%u  ", brightness);
+      oledString(0, 2, "Brightness: ");
+      oledString(70, 2, brightnessStr);
+      oledFlush();
       changeBrightness(brightness);
     }
 
@@ -97,11 +121,11 @@ int main(void) {
 
       if (abs(angle - oldAngle) > 10) {
         oldAngle = angle;
-        // printf("x: %d\n", joystickStruct.x);
-        // printf("angleX: %d\n", joystickStruct.angleX);
-    
-        // printf("y: %d\n", joystickStruct.y);
-        // printf("angleY: %d\n", joystickStruct.angleY);
+
+        snprintf(angleStr, sizeof angleStr, "%u  ", angle);
+        lcdSetCursor(1, 0);
+        lcdString("Servo: ");
+        lcdString(angleStr);
         servoMove(angle * 2000 / 180);
       }
     }
@@ -110,7 +134,7 @@ int main(void) {
     if (now - report_last >= 1000) { // печать раз в 500 мс
       report_last = now;
       freqmeterRead(&freq, &duty);
-      // printf("freq: %d Hz, duty: %d %%\n", freq, duty);
+      printf("freq: %d Hz, duty: %d %%\n", freq, duty);
     }
 
     iwdgRefresh();

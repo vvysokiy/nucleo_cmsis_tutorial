@@ -16,6 +16,7 @@ typedef enum {
 void gpioSetMode(GPIO_TypeDef *port, uint8_t pin, GpioMode_t mode);
 void gpioSetPull(GPIO_TypeDef *port, uint8_t pin, GpioPull_t pull);
 void gpioSetAF(GPIO_TypeDef *port, uint8_t pin, uint8_t af);
+void gpioSetOTYPER (GPIO_TypeDef *port, uint8_t pin);
 void gpioWrite(GPIO_TypeDef *port, uint8_t pin, uint8_t val);
 uint8_t gpioRead(GPIO_TypeDef *port, uint8_t pin);
 
