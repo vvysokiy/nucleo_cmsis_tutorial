@@ -29,8 +29,8 @@ add_executable(${CMAKE_PROJECT_NAME})
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # System sources paths
     Startup/startup_stm32f401retx.s
-    Src/syscalls.c
-    Src/sysmem.c
+    # Src/sys/syscalls.c
+    # Src/sys/sysmem.c
     Src/main.c
 
     # Hardware
@@ -46,46 +46,53 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/hardware/adc/adc.c
     Src/hardware/adc/adc_dma.c
     Src/hardware/wdg/iwdg.c
+    Src/hardware/spi/spi.c
     Src/hardware/i2c/i2c.c
-    Src/hardware/screens/LCD.c
-    Src/hardware/screens/OLED.c
+    # Drivers
+    Src/drivers/OLED.c
+    Src/drivers/LCD.c
+    Src/drivers/TFT.c
     # App
+    Src/app/led/board_led.c
     Src/app/pot/pot.c
     Src/app/joystick/joystick.c
     Src/app/servo/servo.c
     Src/app/freqmeter/freqmeter.c
     Src/app/shell/shell.c
+    Src/app/rgb/rgb.c
 
     Src/btn/IRQ_Handlers.c
     Src/btn/board_btn.c
     Src/btn/pc0_btn.c
-    Src/led/board_led.c
     Src/btn/btn_debounce_tim.c
-    Src/rgb/rgb.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Inc
+    Src
     # Hardware
     Src/hardware/config
     Src/hardware/usart
     Src/hardware/gpio
     Src/hardware/tim
     Src/hardware/adc
+    Src/hardware/spi
     Src/hardware/i2c
     Src/hardware/screens
+    Src/hardware/wdg
+    # Drivers
+    Src/drivers/
     # App
+    Src/app/led
     Src/app/pot
     Src/app/joystick
     Src/app/servo
     Src/app/freqmeter
     Src/app/shell
-    Src/hardware/wdg
+    Src/app/rgb
 
-    Src/led
     Src/btn
-    Src/rgb
 )
 
 # Add project symbols (macros)

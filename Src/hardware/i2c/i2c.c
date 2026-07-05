@@ -1,22 +1,21 @@
 #include "i2c.h"
 
 #include "gpio.h"
-#include "stm32f401xe.h"
 #include <stdio.h>
 
-void i2cGpioInit(const I2cBusConfig_t *cfg) {
+static void i2cGpioInit(const I2cBusConfig_t *cfg) {
   gpioSetMode(cfg->scl_port, cfg->scl_pin, GPIO_MODE_AF);
   gpioSetAF(cfg->scl_port, cfg->scl_pin, cfg->scl_af);
-  gpioSetOTYPER(cfg->scl_port, cfg->scl_pin);
+  gpioSetOTYPER(cfg->scl_port, cfg->scl_pin, GPIO_OTYPER_OPEN_DRAIN);
   cfg->scl_port->OSPEEDR |= 0b11 << (cfg->scl_pin * 2U);
 
   gpioSetMode(cfg->sda_port, cfg->sda_pin, GPIO_MODE_AF);
   gpioSetAF(cfg->sda_port, cfg->sda_pin, cfg->sda_af);
-  gpioSetOTYPER(cfg->sda_port, cfg->sda_pin);
+  gpioSetOTYPER(cfg->sda_port, cfg->sda_pin, GPIO_OTYPER_OPEN_DRAIN);
   cfg->scl_port->OSPEEDR |= 0b11 << (cfg->sda_pin * 2U);
 }
 
-void i2cScan(I2C_TypeDef *port) {
+static void i2cScan(I2C_TypeDef *port) {
   printf("I2C scan:\n");
   for (uint8_t a = 0x08; a < 0x78; a++) {
     while (port->SR2 & I2C_SR2_BUSY) {
@@ -37,7 +36,11 @@ void i2cScan(I2C_TypeDef *port) {
   }
 }
 
-void i2cInit(I2C_TypeDef *port) {
+void i2cInit(const I2cBusConfig_t *cfg) {
+  I2C_TypeDef *port = cfg->i2s;
+
+  i2cGpioInit(cfg);
+
   // Ресет
   port->CR1 |= I2C_CR1_SWRST;
   port->CR1 &= ~I2C_CR1_SWRST;

@@ -1,7 +1,7 @@
 #include "OLED.h"
 
 #include <string.h>
-#include "board_config.h"
+#include "config.h"
 #include "i2c.h"
 
 /*
@@ -69,7 +69,7 @@ enum SSD1306MemoryMode {
 
 
 static void screenWrite(const uint8_t *data, uint32_t len) {
-  i2cWrite(SCRN_I2C_PORT, SCRN_OLED_I2C_ADDR, data, len);
+  i2cWrite(I2C_PORT, DRIVER_OLED_I2C_ADDR, data, len);
 }
 
 #define MAX_CMD_LIST 30

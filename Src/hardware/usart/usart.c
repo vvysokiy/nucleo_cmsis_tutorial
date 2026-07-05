@@ -1,5 +1,5 @@
 #include "usart.h"
-#include "board_config.h"
+#include "config.h"
 #include "gpio.h"
 #include "stm32f401xe.h"
 

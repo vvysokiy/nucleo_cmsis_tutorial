@@ -1,5 +1,5 @@
-#ifndef HARDWARE_LCD_H
-#define HARDWARE_LCD_H
+#ifndef DRIVERS_LCD_H
+#define DRIVERS_LCD_H
 
 #include <stdint.h>
 
@@ -10,4 +10,4 @@ void lcdString(const char *s);
 void lcdClear(void);
 void lcdSetCursor(uint8_t row, uint8_t col);
 
-#endif /* HARDWARE_LCD_H */
+#endif /* DRIVERS_LCD_H */

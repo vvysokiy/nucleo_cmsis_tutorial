@@ -35,6 +35,17 @@ void gpioSetAF (GPIO_TypeDef *port, uint8_t pin, uint8_t af) {
   port->AFR[afrIndex] |= safeAfValue << shift;
 }
 
-void gpioSetOTYPER (GPIO_TypeDef *port, uint8_t pin) {
-  port->OTYPER |= 0b1U << pin;
+void gpioSetOTYPER (GPIO_TypeDef *port, uint8_t pin, GpioOTYPER_t value) {
+  if (value == GPIO_OTYPER_OPEN_DRAIN)
+    port->OTYPER |= (1U << pin);
+  else
+    port->OTYPER &= ~(1U << pin);
+}
+
+void gpioSetBSRR(GPIO_TypeDef *port, uint8_t pin, bool state) {
+  if (state) {
+      port->BSRR = 0b1U << pin;
+  } else {
+      port->BSRR = 0b1U << (pin + 16);
+  }
 }

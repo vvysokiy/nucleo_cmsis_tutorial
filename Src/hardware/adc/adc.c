@@ -2,7 +2,7 @@
 
 #include "stm32f401xe.h"
 #include <stdint.h>
-#include "board_config.h"
+#include "config.h"
 #include "adc_dma.h"
 
 /*

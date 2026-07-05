@@ -19,9 +19,3 @@ void boardBtnInit() {
 }
 
 volatile uint8_t boardBtnState = 0;
-
-BtnConfig_t boardBtn = {
-    .value          = 0,
-    .state          = 0,
-    .state_since_ms = 0,
-};

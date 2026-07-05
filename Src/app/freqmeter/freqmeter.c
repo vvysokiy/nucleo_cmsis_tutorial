@@ -1,6 +1,6 @@
 #include "freqmeter.h"
 
-#include "board_config.h"
+#include "config.h"
 #include "gpio.h"
 #include "tim.h"
 

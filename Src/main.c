@@ -17,8 +17,7 @@
  */
 
 #include "board_btn.h"
-#include "board_config.h"
-#include "board_led.h"
+#include "config.h"
 #include "usart.h"
 #include "btn_debounce_tim.h"
 #include "fpu_config.h"
@@ -36,8 +35,10 @@
 #include "adc.h"
 #include "iwdg.h"
 #include "i2c.h"
+#include "spi.h"
 #include "LCD.h"
 #include "OLED.h"
+#include "TFT.h"
 /* ----- App ----- */
 #include "freqmeter.h"
 #include "joystick.h"
@@ -64,7 +65,7 @@ int main(void) {
   boardBtnInit();
   pc0BtnInit();
   btnDebounceTimInit();
-  boardLedInit();
+  // boardLedInit();
   rgbInit();
 
   potInit();
@@ -80,10 +81,8 @@ int main(void) {
   uint32_t duty = 0;
   uint8_t oldAngle = 0;
 
-  static const I2cBusConfig_t scrn_i2c = SCRN_I2C_CONFIG;
-
-  i2cGpioInit(&scrn_i2c);
-  i2cInit(SCRN_I2C_PORT);
+  static const I2cBusConfig_t scrn_i2c = I2C_CONFIG;
+  i2cInit(&scrn_i2c);
 
   /* пример вывода строки на LCD1602 (требует выполненного lcdInit) */
   lcdInit();                 // 4-битная инициализация + очистка
@@ -93,6 +92,18 @@ int main(void) {
   oledInit();
   oledClear();
   oledString(0, 0, "Hello OLED");
+
+  static const SpiBusConfig_t spi_config = SPI_CONFIG;
+  spiInit(&spi_config);
+  tftInit();
+  tftFillRect(0, 0, TFT_WIDTH, TFT_HEIGHT, TFT_COLOR_RED);
+  {
+    const uint8_t scale = 2;
+    const uint16_t str_w = (uint16_t)(9U * 6U * scale); /* "Hello TFT" */
+    const uint16_t x = (TFT_WIDTH - str_w) / 2U;
+    const uint16_t y = 20U;
+    tftString(x, y, "Hello TFT", TFT_COLOR_WHITE, TFT_COLOR_RED, scale);
+  }
 
   char angleStr[4];
   char brightnessStr[5];
@@ -129,8 +140,7 @@ int main(void) {
         servoMove(angle * 2000 / 180);
       }
     }
-    
-    
+
     if (now - report_last >= 1000) { // печать раз в 500 мс
       report_last = now;
       freqmeterRead(&freq, &duty);

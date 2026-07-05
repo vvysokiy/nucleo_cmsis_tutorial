@@ -1,6 +1,6 @@
 #include "LCD.h"
 
-#include "board_config.h"
+#include "config.h"
 #include "i2c.h"
 #include "sys_tick_config.h"
 
@@ -12,8 +12,8 @@
 static void lcdWrite4(uint8_t nibble, uint8_t rs) {
     uint8_t b = (nibble & 0xF0) | LCD_BL | (rs ? LCD_RS : 0);
     uint8_t hi = b | LCD_EN, lo = b & ~LCD_EN;
-    i2cWrite(SCRN_I2C_PORT, SCRN_LCD_I2C_ADDR, &hi, 1);   // E=1
-    i2cWrite(SCRN_I2C_PORT, SCRN_LCD_I2C_ADDR, &lo, 1);   // E=0 — защёлкнуть
+    i2cWrite(I2C_PORT, DRIVER_LCD_I2C_ADDR, &hi, 1);   // E=1
+    i2cWrite(I2C_PORT, DRIVER_LCD_I2C_ADDR, &lo, 1);   // E=0 — защёлкнуть
 }
 static void lcdByte(uint8_t v, uint8_t rs) {
     lcdWrite4(v & 0xF0, rs);       // старший ниббл

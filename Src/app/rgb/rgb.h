@@ -1,10 +1,10 @@
-#ifndef RGB_H
-#define RGB_H
+#ifndef APP_RGB_H
+#define APP_RGB_H
 
-#include "stm32f401xe.h"
+#include <stdint.h>
 
 void rgbInit(void);
 void nextState(void);
 void changeBrightness(uint16_t newBrightness);
 
-#endif /* RGB_H */
+#endif /* APP_RGB_H */

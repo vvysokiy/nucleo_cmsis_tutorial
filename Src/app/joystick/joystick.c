@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 #include "adc.h"
-#include "board_config.h"
+#include "config.h"
 #include "gpio.h"
 
 void joystickInit(void) {
